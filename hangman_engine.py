@@ -1,5 +1,8 @@
+from random import choice
+
 class HangmanEngine:
     MAX_ERRORS = 6
+    MAX_HELPS = 5
     def __init__(self, word):
         if not isinstance(word, str):
             raise TypeError(f"item '{word}' is not a string!")
@@ -12,6 +15,7 @@ class HangmanEngine:
         self.__word = word
         self.__correct_letters = set()
         self.__wrong_letters = set()
+        self.__eliminated_letters = set()
 
     def guess(self, letter):
         if self.is_lost or self.is_won:
@@ -28,7 +32,7 @@ class HangmanEngine:
         if not letter.isalpha():
             raise ValueError("Only alphabetic characters are allowed!")
         
-        guessed_letters = self.__correct_letters | self.__wrong_letters
+        guessed_letters = self.__correct_letters | self.__wrong_letters | self.__eliminated_letters
 
         if letter in guessed_letters:
             return
@@ -37,6 +41,18 @@ class HangmanEngine:
             self.__correct_letters.add(letter)
         else:
             self.__wrong_letters.add(letter)
+
+    def help(self, alphabet):
+        if not self.can_help:
+            return None
+        
+        candidates = set(alphabet) - set(self.__word) - self.__wrong_letters - self.__eliminated_letters
+        if not candidates:
+            return None
+        
+        letter = choice(list(candidates))
+        self.__eliminated_letters.add(letter)
+        return letter
 
     @property
     def error_count(self):
@@ -50,6 +66,14 @@ class HangmanEngine:
     def is_won(self):
         return set(self.__word) == self.__correct_letters
     
+    @property
+    def remaining_helps(self):
+        return self.MAX_HELPS - len(self.__eliminated_letters)
+    
+    @property
+    def can_help(self):
+        return not self.is_lost and not self.is_won and self.remaining_helps > 0
+
     @property
     def masked_word(self):
         mask = ""

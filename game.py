@@ -34,8 +34,8 @@ class GameWindow(QWidget):
         self.__btn_help.setGeometry(25, 80, 120, 45)
         self.__btn_help.setObjectName("btn_help")
         self.__btn_help.setText("کمک")
-        self.__btn_help.setToolTip("نمایش یک حرف درست")
-        self.__btn_help.setEnabled(False)
+        self.__btn_help.setToolTip("حذف یک حرف اشتباه")
+        self.__btn_help.clicked.connect(self.__use_help)
 
         self.__btn_menu = QPushButton(self)
         self.__btn_menu.setGeometry(25, 135, 120, 45)
@@ -70,6 +70,7 @@ class GameWindow(QWidget):
                 btn.setText(char)
                 self.__letter_buttons[char] = btn
                 btn.clicked.connect(lambda checked=False, letter=char: self.__guess_letter(letter))
+        self.__update_help_button()
 
     def __new_game(self):
         word = self.__word_bank.get_word(self.__difficulty)
@@ -79,7 +80,24 @@ class GameWindow(QWidget):
         self.__create_word_labels()
         for btn in self.__letter_buttons.values():
             btn.setEnabled(True)
+        self.__update_help_button()
+    
+    def __update_help_button(self):
+        remaining = self.__engine.remaining_helps
+        self.__btn_help.setEnabled(self.__engine.can_help)
+        if remaining > 0:
+            digits = "۰۱۲۳۴۵"
+            self.__btn_help.setText(f"{digits[remaining]} کمک")
+        else:
+            self.__btn_help.setText("کمک")
 
+
+    def __use_help(self):
+        letter = self.__engine.help(self.__letter_buttons.keys())
+        if letter is None:
+            return
+        self.__letter_buttons[letter].setEnabled(False)
+        self.__update_help_button()
 
     def __clear_word_labels(self):
         for lbl in self.__word_labels:
@@ -106,6 +124,7 @@ class GameWindow(QWidget):
 
     def __guess_letter(self, letter):
         self.__engine.guess(letter=letter)
+        self.__update_help_button()
         self.__drawing.set_stage(self.__engine.error_count)
         self.__letter_buttons[letter].setEnabled(False)
         for i, w in enumerate(self.__engine.masked_word):
