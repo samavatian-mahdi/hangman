@@ -1,11 +1,12 @@
 from PySide6.QtWidgets import QWidget, QPushButton, QLabel, QMessageBox
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal
 from word_bank import WordBank
 from hangman_engine import HangmanEngine
 from hangman_drawing import HangmanDrawing
 
 
 class GameWindow(QWidget):
+    return_to_menu = Signal()
     def __init__(self, difficulty):
         super().__init__()
 
@@ -27,6 +28,7 @@ class GameWindow(QWidget):
         self.__btn_new.setObjectName("btn_new")
         self.__btn_new.setText("جدید")
         self.__btn_new.setToolTip("شروع بازی جدید")
+        self.__btn_new.clicked.connect(self.__new_game)
 
         self.__btn_help = QPushButton(self)
         self.__btn_help.setGeometry(25, 80, 120, 45)
@@ -40,23 +42,9 @@ class GameWindow(QWidget):
         self.__btn_menu.setObjectName("btn_menu")
         self.__btn_menu.setText("منو")
         self.__btn_menu.setToolTip("بازگشت به منوی بازی")
+        self.__btn_menu.clicked.connect(self.return_to_menu.emit)
 
-        print(word)
-
-        n = len(self.__engine.masked_word)
-        label_width = 45
-        label_gap = 5
-        total_width = (n * label_width) + (n - 1) * label_gap
-        start_x = (self.width() - total_width) // 2
-
-        self.__word_labels = []
-        for i in range(n):
-            x = start_x + ((n - i - 1) * (label_width + label_gap))
-            label = QLabel("_", self)
-            label.setGeometry(x, 330, label_width, 55)
-            label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            label.setObjectName(f"lbl_title{i}")
-            self.__word_labels.append(label)
+        self.__create_word_labels()
 
         keyboard_rows = [
             "ضصثقفغعهخحجچ",
@@ -83,6 +71,38 @@ class GameWindow(QWidget):
                 self.__letter_buttons[char] = btn
                 btn.clicked.connect(lambda checked=False, letter=char: self.__guess_letter(letter))
 
+    def __new_game(self):
+        word = self.__word_bank.get_word(self.__difficulty)
+        self.__engine = HangmanEngine(word)
+        self.__drawing.set_stage(self.__engine.error_count)
+        self.__clear_word_labels()
+        self.__create_word_labels()
+        for btn in self.__letter_buttons.values():
+            btn.setEnabled(True)
+
+
+    def __clear_word_labels(self):
+        for lbl in self.__word_labels:
+            lbl.deleteLater()
+        self.__word_labels.clear()
+
+
+    def __create_word_labels(self):
+        n = len(self.__engine.masked_word)
+        label_width = 45
+        label_gap = 5
+        total_width = (n * label_width) + (n - 1) * label_gap
+        start_x = (self.width() - total_width) // 2
+
+        self.__word_labels = []
+        for i in range(n):
+            x = start_x + ((n - i - 1) * (label_width + label_gap))
+            label = QLabel("_", self)
+            label.setGeometry(x, 330, label_width, 55)
+            label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            label.setObjectName(f"lbl_title{i}")
+            label.show()
+            self.__word_labels.append(label)
 
     def __guess_letter(self, letter):
         self.__engine.guess(letter=letter)
@@ -111,11 +131,11 @@ class GameWindow(QWidget):
         
 
 
-if __name__ == "__main__":
-    from PySide6.QtWidgets import QApplication
-    from word_bank import Difficulty
+# if __name__ == "__main__":
+#     from PySide6.QtWidgets import QApplication
+#     from word_bank import Difficulty
 
-    app = QApplication([])
-    window = GameWindow(Difficulty.EASY)
-    window.show()
-    app.exec()
+#     app = QApplication([])
+#     window = GameWindow(Difficulty.EASY)
+#     window.show()
+#     app.exec()
