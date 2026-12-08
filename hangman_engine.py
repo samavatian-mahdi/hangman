@@ -13,9 +13,16 @@ class HangmanEngine:
             raise ValueError("Only alphabetic word are allowed!")
         
         self.__word = word
+        self.__normalized_word = self.__normalize(self.__word)
         self.__correct_letters = set()
         self.__wrong_letters = set()
         self.__eliminated_letters = set()
+
+    def __normalize(self, text):
+        text = text.replace("آ", "ا")
+        text = text.replace("ي", "ی")
+        text = text.replace("ك", "ک")
+        return text
 
     def guess(self, letter):
         if self.is_lost or self.is_won:
@@ -31,13 +38,15 @@ class HangmanEngine:
 
         if not letter.isalpha():
             raise ValueError("Only alphabetic characters are allowed!")
+
+        letter = self.__normalize(letter)
         
         guessed_letters = self.__correct_letters | self.__wrong_letters | self.__eliminated_letters
 
         if letter in guessed_letters:
             return
 
-        if letter in self.__word:
+        if letter in self.__normalized_word:
             self.__correct_letters.add(letter)
         else:
             self.__wrong_letters.add(letter)
@@ -46,12 +55,18 @@ class HangmanEngine:
         if not self.can_help:
             return None
         
-        candidates = set(alphabet) - set(self.__word) - self.__wrong_letters - self.__eliminated_letters
+        excluded_letters = set(self.__normalized_word) | self.__wrong_letters | self.__eliminated_letters
+
+        candidates = set()
+        for a in alphabet:
+            if self.__normalize(a) not in excluded_letters:
+                candidates.add(a)
+
         if not candidates:
             return None
         
         letter = choice(list(candidates))
-        self.__eliminated_letters.add(letter)
+        self.__eliminated_letters.add(self.__normalize(letter))
         return letter
 
     @property
@@ -64,7 +79,7 @@ class HangmanEngine:
     
     @property
     def is_won(self):
-        return set(self.__word) == self.__correct_letters
+        return set(self.__normalized_word) == self.__correct_letters
     
     @property
     def remaining_helps(self):
@@ -78,7 +93,7 @@ class HangmanEngine:
     def masked_word(self):
         mask = ""
         for c in self.__word:
-            if c in self.__correct_letters:
+            if self.__normalize(c) in self.__correct_letters:
                 mask += c
             else:
                 mask += "_"

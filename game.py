@@ -48,7 +48,7 @@ class GameWindow(QWidget):
 
         keyboard_rows = [
             "ضصثقفغعهخحجچ",
-            "شسیبلاتنمکگ",
+            "شسیبلآتنمکگ",
             "ظطژزرذدپو"
         ]
 
