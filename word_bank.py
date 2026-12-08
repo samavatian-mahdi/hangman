@@ -33,6 +33,8 @@ class WordBank:
                     raise TypeError(f"item '{word}' is not a string!")
                 if not word.strip():
                     raise ValueError(f"Empty word found in '{d.value}'!")
+                if not (3 <= len(word) <= 12):
+                    raise ValueError("The word length must be between 3 and 12 characters!")
 
 
     def get_word(self, difficulty=Difficulty.EASY):
