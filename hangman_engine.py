@@ -1,9 +1,11 @@
 from random import choice
+from language_config import Language, LanguageConfig
+
 
 class HangmanEngine:
     MAX_ERRORS = 6
     MAX_HELPS = 5
-    def __init__(self, word):
+    def __init__(self, word, language=Language.PERSIAN):
         if not isinstance(word, str):
             raise TypeError(f"item '{word}' is not a string!")
         word = word.strip()
@@ -12,17 +14,18 @@ class HangmanEngine:
         if not word.isalpha():
             raise ValueError("Only alphabetic word are allowed!")
         
+        self.__language_config = LanguageConfig(language)
         self.__word = word
         self.__normalized_word = self.__normalize(self.__word)
+        if not set(self.__normalized_word).issubset(self.__language_config.allowed_letters):
+            raise ValueError("Word contains invalid letters!")
+
         self.__correct_letters = set()
         self.__wrong_letters = set()
         self.__eliminated_letters = set()
 
     def __normalize(self, text):
-        text = text.replace("آ", "ا")
-        text = text.replace("ي", "ی")
-        text = text.replace("ك", "ک")
-        return text
+        return self.__language_config.normalize(text)
 
     def guess(self, letter):
         if self.is_lost or self.is_won:
@@ -40,6 +43,9 @@ class HangmanEngine:
             raise ValueError("Only alphabetic characters are allowed!")
 
         letter = self.__normalize(letter)
+
+        if letter not in self.__language_config.allowed_letters:
+            raise ValueError("Letter is not allowed in the selected language!")
         
         guessed_letters = self.__correct_letters | self.__wrong_letters | self.__eliminated_letters
 
@@ -51,13 +57,15 @@ class HangmanEngine:
         else:
             self.__wrong_letters.add(letter)
 
-    def help(self, alphabet):
+    def help(self):
         if not self.can_help:
             return None
         
         excluded_letters = set(self.__normalized_word) | self.__wrong_letters | self.__eliminated_letters
 
         candidates = set()
+        alphabet = "".join(self.__language_config.keyboard_rows)
+
         for a in alphabet:
             if self.__normalize(a) not in excluded_letters:
                 candidates.add(a)

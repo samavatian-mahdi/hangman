@@ -31,5 +31,29 @@ class LanguageConfig:
 
     def normalize(self, text):
         normalization = self.CONFIGS[self.__language]["normalization"]
-        for old, new in normalization:
-            print(old, new)
+        for old, new in normalization.items():
+            text = text.replace(old, new)
+        return text
+
+    @property
+    def allowed_letters(self):
+        return self.CONFIGS[self.__language]["allowed_letters"]
+        
+    @property
+    def keyboard_rows(self):
+        return self.CONFIGS[self.__language]["keyboard_rows"]
+        
+    @property
+    def rtl(self):
+        return self.CONFIGS[self.__language]["rtl"]
+        
+    @property
+    def language(self):
+        return self.__language
+
+
+
+
+
+lang = LanguageConfig()
+print(lang.language)

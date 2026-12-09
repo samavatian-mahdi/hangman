@@ -2,6 +2,8 @@ from enum import Enum
 from pathlib import Path
 import json
 from random import choice
+from language_config import Language, LanguageConfig
+
 
 class Difficulty(Enum):
     EASY = "easy"
@@ -10,9 +12,9 @@ class Difficulty(Enum):
 
 
 class WordBank:
-    def __init__(self, language="fa"):
-        self.__language = language
-        file_path = Path(__file__).resolve().parent / "words" / f"{language}.json"
+    def __init__(self, language=Language.PERSIAN):
+        self.__language_config = LanguageConfig(language)
+        file_path = Path(__file__).resolve().parent / "words" / f"{self.__language_config.language.value}.json"
         if not file_path.is_file():
             raise FileNotFoundError(f"language '{language}' not found!")
 
@@ -20,6 +22,8 @@ class WordBank:
             self.__words = json.load(file)
         if not isinstance(self.__words, dict):
             raise TypeError(f"'{self.__words}' is not a dict!")
+        
+        seen_words = set()
         for d in Difficulty:
             if d.value not in self.__words:
                 raise KeyError(f"Key '{d.value}' not found!")
@@ -34,7 +38,15 @@ class WordBank:
                 if not word.strip():
                     raise ValueError(f"Empty word found in '{d.value}'!")
                 if not (3 <= len(word) <= 12):
-                    raise ValueError("The word length must be between 3 and 12 characters!")
+                    raise ValueError(f"Word '{word}' in '{d.value}' must be between 3 and 12 characters!")
+                
+                normalized_word = self.__language_config.normalize(word)
+                if not set(normalized_word).issubset(self.__language_config.allowed_letters):
+                    raise ValueError(f"Word '{word}' contains invalid letters in '{d.value}'!")
+                
+                if normalized_word in seen_words:
+                    raise ValueError(f"Duplicate word '{word}' found in '{d.value}'!")
+                seen_words.add(normalized_word)
 
 
     def get_word(self, difficulty=Difficulty.EASY):

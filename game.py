@@ -3,11 +3,12 @@ from PySide6.QtCore import Qt, Signal
 from word_bank import WordBank
 from hangman_engine import HangmanEngine
 from hangman_drawing import HangmanDrawing
+from language_config import Language, LanguageConfig
 
 
 class GameWindow(QWidget):
     return_to_menu = Signal()
-    def __init__(self, difficulty):
+    def __init__(self, difficulty, language=Language.PERSIAN):
         super().__init__()
 
         self.setWindowTitle("Hangman")
@@ -15,9 +16,10 @@ class GameWindow(QWidget):
         self.setObjectName("game_window")
 
         self.__difficulty = difficulty
-        self.__word_bank = WordBank()
+        self.__language_config = LanguageConfig(language)
+        self.__word_bank = WordBank(self.__language_config.language)
         word = self.__word_bank.get_word(self.__difficulty)
-        self.__engine = HangmanEngine(word)
+        self.__engine = HangmanEngine(word, self.__language_config.language)
 
         self.__drawing = HangmanDrawing(stage=self.__engine.error_count, parent=self)
         self.__drawing.setGeometry(175, 15, 300, 300)
@@ -46,11 +48,7 @@ class GameWindow(QWidget):
 
         self.__create_word_labels()
 
-        keyboard_rows = [
-            "ضصثقفغعهخحجچ",
-            "شسیبلآتنمکگ",
-            "ظطژزرذدپو"
-        ]
+        keyboard_rows = self.__language_config.keyboard_rows
 
         self.__letter_buttons = {}
         button_width = 45
@@ -63,7 +61,7 @@ class GameWindow(QWidget):
             start_x = (self.width() - total_width) // 2
             y = (row_index * (button_height + button_gap)) + 420
             for col_index, char in enumerate(row):
-                x = start_x + ((n - col_index - 1) * (button_width + button_gap))
+                x = start_x + (col_index * (button_width + button_gap))
                 btn = QPushButton(self)
                 btn.setGeometry(x, y, button_width, button_height)
                 btn.setObjectName(f"btn_char{char}")
@@ -74,7 +72,7 @@ class GameWindow(QWidget):
 
     def __new_game(self):
         word = self.__word_bank.get_word(self.__difficulty)
-        self.__engine = HangmanEngine(word)
+        self.__engine = HangmanEngine(word, self.__language_config.language)
         self.__drawing.set_stage(self.__engine.error_count)
         self.__clear_word_labels()
         self.__create_word_labels()
@@ -93,7 +91,7 @@ class GameWindow(QWidget):
 
 
     def __use_help(self):
-        letter = self.__engine.help(self.__letter_buttons.keys())
+        letter = self.__engine.help()
         if letter is None:
             return
         self.__letter_buttons[letter].setEnabled(False)
@@ -114,7 +112,10 @@ class GameWindow(QWidget):
 
         self.__word_labels = []
         for i in range(n):
-            x = start_x + ((n - i - 1) * (label_width + label_gap))
+            if self.__language_config.rtl:
+                x = start_x + ((n - i - 1) * (label_width + label_gap))
+            else:
+                x = start_x + (i * (label_width + label_gap))
             label = QLabel("_", self)
             label.setGeometry(x, 330, label_width, 55)
             label.setAlignment(Qt.AlignmentFlag.AlignCenter)
