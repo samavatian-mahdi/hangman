@@ -1,0 +1,21 @@
+{
+    "menu_title": "Hangman",
+    "game_title": "Hangman",
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard",
+    "exit": "Exit",
+    "new_game": "New Game",
+    "new_game_tooltip": "Start a new game",
+    "help": "Hint",
+    "help_remaining": "Hint ({count})",
+    "help_tooltip": "Eliminate an incorrect letter",
+    "menu": "Menu",
+    "menu_tooltip": "Return to the main menu",
+    "lost_title": "Oh no!",
+    "lost_message": "Unfortunately, you lost!",
+    "won_title": "Congratulations!",
+    "won_message": "Well done! You won.",
+    "language_name": "English",
+    "digits": "0123456789"
+}

@@ -8,15 +8,17 @@ from language_config import Language, LanguageConfig
 
 class GameWindow(QWidget):
     return_to_menu = Signal()
-    def __init__(self, difficulty, language=Language.PERSIAN):
+    def __init__(self, difficulty, font_manager, language=Language.PERSIAN):
         super().__init__()
+        self.__font_manager = font_manager
 
-        self.setWindowTitle("Hangman")
         self.setFixedSize(650, 660)
         self.setObjectName("game_window")
 
         self.__difficulty = difficulty
         self.__language_config = LanguageConfig(language)
+        self.setFont(self.__font_manager.get_font(language))
+        self.setWindowTitle(self.__language_config.translate("game_title"))
         self.__word_bank = WordBank(self.__language_config.language)
         word = self.__word_bank.get_word(self.__difficulty)
         self.__engine = HangmanEngine(word, self.__language_config.language)
@@ -28,22 +30,22 @@ class GameWindow(QWidget):
         self.__btn_new = QPushButton(self)
         self.__btn_new.setGeometry(25, 25, 120, 45)
         self.__btn_new.setObjectName("btn_new")
-        self.__btn_new.setText("جدید")
-        self.__btn_new.setToolTip("شروع بازی جدید")
+        self.__btn_new.setText(self.__language_config.translate("new_game"))
+        self.__btn_new.setToolTip(self.__language_config.translate("new_game_tooltip"))
         self.__btn_new.clicked.connect(self.__new_game)
 
         self.__btn_help = QPushButton(self)
         self.__btn_help.setGeometry(25, 80, 120, 45)
         self.__btn_help.setObjectName("btn_help")
-        self.__btn_help.setText("کمک")
-        self.__btn_help.setToolTip("حذف یک حرف اشتباه")
+        self.__btn_help.setText(self.__language_config.translate("help"))
+        self.__btn_help.setToolTip(self.__language_config.translate("help_tooltip"))
         self.__btn_help.clicked.connect(self.__use_help)
 
         self.__btn_menu = QPushButton(self)
         self.__btn_menu.setGeometry(25, 135, 120, 45)
         self.__btn_menu.setObjectName("btn_menu")
-        self.__btn_menu.setText("منو")
-        self.__btn_menu.setToolTip("بازگشت به منوی بازی")
+        self.__btn_menu.setText(self.__language_config.translate("menu"))
+        self.__btn_menu.setToolTip(self.__language_config.translate("menu_tooltip"))
         self.__btn_menu.clicked.connect(self.return_to_menu.emit)
 
         self.__create_word_labels()
@@ -65,7 +67,7 @@ class GameWindow(QWidget):
                 btn = QPushButton(self)
                 btn.setGeometry(x, y, button_width, button_height)
                 btn.setObjectName(f"btn_char{char}")
-                btn.setText(char)
+                btn.setText(self.__language_config.format_display(char))
                 self.__letter_buttons[char] = btn
                 btn.clicked.connect(lambda checked=False, letter=char: self.__guess_letter(letter))
         self.__update_help_button()
@@ -83,11 +85,16 @@ class GameWindow(QWidget):
     def __update_help_button(self):
         remaining = self.__engine.remaining_helps
         self.__btn_help.setEnabled(self.__engine.can_help)
+
         if remaining > 0:
-            digits = "۰۱۲۳۴۵"
-            self.__btn_help.setText(f"{digits[remaining]} کمک")
+            count = self.__language_config.format_number(remaining)
+            self.__btn_help.setText(
+                self.__language_config.translate("help_remaining", count=count)
+            )
         else:
-            self.__btn_help.setText("کمک")
+            self.__btn_help.setText(
+                self.__language_config.translate("help")
+            )
 
 
     def __use_help(self):
@@ -129,24 +136,24 @@ class GameWindow(QWidget):
         self.__drawing.set_stage(self.__engine.error_count)
         self.__letter_buttons[letter].setEnabled(False)
         for i, w in enumerate(self.__engine.masked_word):
-            self.__word_labels[i].setText(w)
+            self.__word_labels[i].setText(self.__language_config.format_display(w))
         if self.__engine.is_lost or self.__engine.is_won:
             for btn in self.__letter_buttons.values():
                 btn.setEnabled(False)
             if self.__engine.is_lost:
                 for i, w in enumerate(self.__engine.word):
-                    self.__word_labels[i].setText(w)
+                    self.__word_labels[i].setText(self.__language_config.format_display(w))
                 QMessageBox.warning(
                     self,
-                    "آخ آخ آخ!",
-                    "متاسفانه باختی!"
+                    self.__language_config.translate("lost_title"),
+                    self.__language_config.translate("lost_message")
                 )
             
             else:
                 QMessageBox.information(
                     self,
-                    "تبریک!",
-                    "آفرین! شما برنده شدید."
+                    self.__language_config.translate("won_title"),
+                    self.__language_config.translate("won_message")
                 )
         
 

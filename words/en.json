@@ -1,0 +1,5 @@
+{
+    "easy": ["apple", "book", "house"],
+    "medium": ["computer", "elephant", "mountain"],
+    "hard": ["philosophy", "psychology", "architecture"]
+}

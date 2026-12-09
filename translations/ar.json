@@ -1,0 +1,21 @@
+{
+    "menu_title": "لعبة تخمين الكلمة",
+    "game_title": "تخمين الكلمة",
+    "easy": "سهل",
+    "medium": "متوسط",
+    "hard": "صعب",
+    "exit": "خروج",
+    "new_game": "لعبة جديدة",
+    "new_game_tooltip": "بدء لعبة جديدة",
+    "help": "تلميح",
+    "help_remaining": "{count} تلميح",
+    "help_tooltip": "استبعاد حرف خاطئ",
+    "menu": "القائمة",
+    "menu_tooltip": "العودة إلى القائمة الرئيسية",
+    "lost_title": "للأسف!",
+    "lost_message": "للأسف، لقد خسرت!",
+    "won_title": "تهانينا!",
+    "won_message": "أحسنت! لقد فزت.",
+    "language_name": "العربية",
+    "digits": "٠١٢٣٤٥٦٧٨٩"
+}

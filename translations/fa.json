@@ -1,0 +1,21 @@
+{
+    "menu_title": "حدس کلمه",
+    "game_title": "حدس کلمه",
+    "easy": "آسان",
+    "medium": "متوسط",
+    "hard": "سخت",
+    "exit": "خروج",
+    "new_game": "جدید",
+    "new_game_tooltip": "شروع بازی جدید",
+    "help": "کمک",
+    "help_remaining": "{count} کمک",
+    "help_tooltip": "حذف یک حرف اشتباه",
+    "menu": "منو",
+    "menu_tooltip": "بازگشت به منوی بازی",
+    "lost_title": "آخ آخ آخ!",
+    "lost_message": "متأسفانه باختی!",
+    "won_title": "تبریک!",
+    "won_message": "آفرین! شما برنده شدید.",
+    "language_name": "فارسی",
+    "digits": "۰۱۲۳۴۵۶۷۸۹"
+}
