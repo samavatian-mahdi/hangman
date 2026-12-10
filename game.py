@@ -67,10 +67,18 @@ class GameWindow(QWidget):
                 btn = QPushButton(self)
                 btn.setGeometry(x, y, button_width, button_height)
                 btn.setObjectName(f"btn_char{char}")
+                btn.setProperty("role", "letter")
+                btn.setProperty("state", "normal")
                 btn.setText(self.__language_config.format_display(char))
                 self.__letter_buttons[char] = btn
                 btn.clicked.connect(lambda checked=False, letter=char: self.__guess_letter(letter))
         self.__update_help_button()
+
+    def __set_widget_state(self, widget, state):
+        widget.setProperty("state", state)
+        widget.style().unpolish(widget)
+        widget.style().polish(widget)
+        widget.update()
 
     def __new_game(self):
         word = self.__word_bank.get_word(self.__difficulty)
@@ -80,6 +88,7 @@ class GameWindow(QWidget):
         self.__create_word_labels()
         for btn in self.__letter_buttons.values():
             btn.setEnabled(True)
+            self.__set_widget_state(btn, "normal")
         self.__update_help_button()
     
     def __update_help_button(self):
@@ -99,9 +108,14 @@ class GameWindow(QWidget):
 
     def __use_help(self):
         letter = self.__engine.help()
+
         if letter is None:
             return
-        self.__letter_buttons[letter].setEnabled(False)
+
+        btn = self.__letter_buttons[letter]
+        btn.setEnabled(False)
+        self.__set_widget_state(btn, "eliminated")
+
         self.__update_help_button()
 
     def __clear_word_labels(self):
@@ -127,42 +141,59 @@ class GameWindow(QWidget):
             label.setGeometry(x, 330, label_width, 55)
             label.setAlignment(Qt.AlignmentFlag.AlignCenter)
             label.setObjectName(f"lbl_title{i}")
+            label.setProperty("role", "word_cell")
+            label.setProperty("state", "normal")
             label.show()
             self.__word_labels.append(label)
 
     def __guess_letter(self, letter):
         self.__engine.guess(letter=letter)
+
         self.__update_help_button()
         self.__drawing.set_stage(self.__engine.error_count)
-        self.__letter_buttons[letter].setEnabled(False)
+
+        normalized_letter = self.__language_config.normalize(letter)
+
+        btn = self.__letter_buttons[letter]
+        btn.setEnabled(False)
+
+        if normalized_letter in self.__engine.correct_letters:
+            self.__set_widget_state(btn, "correct")
+        else:
+            self.__set_widget_state(btn, "wrong")
+
         for i, w in enumerate(self.__engine.masked_word):
-            self.__word_labels[i].setText(self.__language_config.format_display(w))
+            label = self.__word_labels[i]
+            label.setText(self.__language_config.format_display(w))
+
+            if w != "_":
+                self.__set_widget_state(label, "correct")
+
         if self.__engine.is_lost or self.__engine.is_won:
             for btn in self.__letter_buttons.values():
                 btn.setEnabled(False)
+
             if self.__engine.is_lost:
                 for i, w in enumerate(self.__engine.word):
-                    self.__word_labels[i].setText(self.__language_config.format_display(w))
+                    label = self.__word_labels[i]
+                    label.setText(
+                        self.__language_config.format_display(w)
+                    )
+
+                    normalized = self.__language_config.normalize(w)
+
+                    if normalized not in self.__engine.correct_letters:
+                        self.__set_widget_state(label, "missed")
+
                 QMessageBox.warning(
                     self,
                     self.__language_config.translate("lost_title"),
                     self.__language_config.translate("lost_message")
                 )
-            
+
             else:
                 QMessageBox.information(
                     self,
                     self.__language_config.translate("won_title"),
                     self.__language_config.translate("won_message")
                 )
-        
-
-
-# if __name__ == "__main__":
-#     from PySide6.QtWidgets import QApplication
-#     from word_bank import Difficulty
-
-#     app = QApplication([])
-#     window = GameWindow(Difficulty.EASY)
-#     window.show()
-#     app.exec()

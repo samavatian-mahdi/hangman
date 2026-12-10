@@ -1,0 +1,202 @@
+/* =========================
+   Windows
+   ========================= */
+
+QWidget#main_window,
+QWidget#game_window {
+    background-color: #FFFFFF;
+    color: #334155;
+}
+
+
+/* =========================
+   General Buttons
+   ========================= */
+
+QPushButton {
+    background-color: #F1F5F9;
+    color: #334155;
+    border: 1px solid #CBD5E1;
+    border-radius: 8px;
+}
+
+QPushButton:hover {
+    background-color: #E2E8F0;
+    border-color: #94A3B8;
+}
+
+QPushButton:pressed {
+    background-color: #CBD5E1;
+}
+
+QPushButton:disabled {
+    background-color: #E2E8F0;
+    color: #94A3B8;
+    border-color: #E2E8F0;
+}
+
+
+/* =========================
+   Main Menu
+   ========================= */
+
+QPushButton#btn_easy,
+QPushButton#btn_medium,
+QPushButton#btn_hard {
+    background-color: #2563EB;
+    color: #FFFFFF;
+    border: none;
+    border-radius: 10px;
+}
+
+QPushButton#btn_easy:hover,
+QPushButton#btn_medium:hover,
+QPushButton#btn_hard:hover {
+    background-color: #1D4ED8;
+}
+
+QPushButton#btn_easy:pressed,
+QPushButton#btn_medium:pressed,
+QPushButton#btn_hard:pressed {
+    background-color: #1E40AF;
+}
+
+QPushButton#btn_exit {
+    background-color: #FFFFFF;
+    color: #DC2626;
+    border: 1px solid #DC2626;
+}
+
+QPushButton#btn_exit:hover {
+    background-color: #FEE2E2;
+}
+
+QPushButton#btn_exit:pressed {
+    background-color: #FECACA;
+}
+
+
+/* =========================
+   Language Selector
+   ========================= */
+
+QComboBox#cmb_language {
+    background-color: #F8FAFC;
+    color: #334155;
+    border: 1px solid #CBD5E1;
+    border-radius: 7px;
+    padding: 3px 8px;
+    combobox-popup: 0;
+}
+
+QComboBox#cmb_language:hover {
+    border-color: #2563EB;
+}
+
+QComboBox QAbstractItemView {
+    background-color: #FFFFFF;
+    color: #334155;
+    selection-background-color: #2563EB;
+    selection-color: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    outline: none;
+}
+
+QComboBox#cmb_language QAbstractItemView::item {
+    min-height: 32px;
+    padding: 4px 8px;
+}
+
+
+/* =========================
+   Game Controls
+   ========================= */
+
+QPushButton#btn_new,
+QPushButton#btn_help,
+QPushButton#btn_menu {
+    font-size: 13pt;
+}
+
+
+/* =========================
+   Keyboard
+   ========================= */
+
+QPushButton[role="letter"] {
+    background-color: #FFFFFF;
+    color: #334155;
+    border: 1px solid #CBD5E1;
+    border-radius: 7px;
+    font-size: 17pt;
+}
+
+QPushButton[role="letter"]:hover {
+    background-color: #EFF6FF;
+    border-color: #2563EB;
+}
+
+QPushButton[role="letter"]:pressed {
+    background-color: #DBEAFE;
+}
+
+QPushButton[role="letter"]:disabled {
+    background-color: #F8FAFC;
+    color: #94A3B8;
+    border-color: #E2E8F0;
+}
+
+QPushButton[role="letter"][state="correct"]:disabled {
+    background-color: #F97316;
+    color: #FFFFFF;
+    border-color: #F97316;
+}
+
+QPushButton[role="letter"][state="wrong"]:disabled {
+    background-color: #475569;
+    color: #FFFFFF;
+    border-color: #475569;
+}
+
+QPushButton[role="letter"][state="eliminated"]:disabled {
+    background-color: #E2E8F0;
+    color: #94A3B8;
+    border-color: #E2E8F0;
+}
+
+
+/* =========================
+   Word Cells
+   ========================= */
+
+QLabel[role="word_cell"] {
+    background-color: #FFFFFF;
+    color: #2563EB;
+    border: 2px solid #2563EB;
+    border-radius: 7px;
+    font-size: 20pt;
+}
+
+QLabel[role="word_cell"][state="correct"] {
+    background-color: #FFF7ED;
+    color: #F97316;
+    border-color: #F97316;
+}
+
+QLabel[role="word_cell"][state="missed"] {
+    background-color: #FEF2F2;
+    color: #DC2626;
+    border-color: #DC2626;
+}
+
+
+/* =========================
+   Tooltips
+   ========================= */
+
+QToolTip {
+    background-color: #334155;
+    color: #FFFFFF;
+    border: none;
+    padding: 5px;
+}

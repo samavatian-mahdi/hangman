@@ -22,7 +22,7 @@ class HangmanDrawing(QWidget):
         scale = min(scale_w, scale_h)
         painter.scale(scale, scale)
 
-        pen = QPen()
+        pen = QPen(QColor("#334155"))
         pen.setWidth(4)
         painter.setPen(pen)
         painter.drawLine(10, 150, 150, 150)
@@ -31,7 +31,7 @@ class HangmanDrawing(QWidget):
         painter.drawLine(120, 10, 120, 30)
         painter.drawLine(30, 40, 60, 10)
 
-        pen = QPen(QColor("red"))
+        pen = QPen(QColor("#DC2626"))
         pen.setWidth(3)
         painter.setPen(pen)
 

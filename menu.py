@@ -6,15 +6,19 @@ from language_config import Language, LanguageConfig
 
 
 class MenuWindow(QWidget):
-    def __init__(self, font_manager):
+    def __init__(self, font_manager, settings_manager):
         super().__init__()
         self.__font_manager = font_manager
-        self.__language_config = LanguageConfig(Language.PERSIAN)
+        self.__settings_manager = settings_manager
+        self.__language_config = LanguageConfig(
+            self.__settings_manager.get_language()
+        )
         self.setFixedSize(300, 520)
         self.setObjectName("main_window")
 
         self.cmb_language = QComboBox(self)
-        self.cmb_language.setGeometry(85, 15, 130, 35)
+        self.cmb_language.setGeometry(65, 15, 170, 40)
+        self.cmb_language.setMaxVisibleItems(3)
         self.cmb_language.setObjectName("cmb_language")
 
         for language in Language:
@@ -23,6 +27,13 @@ class MenuWindow(QWidget):
                 config.translate("language_name"),
                 language
             )
+
+        index = self.cmb_language.findData(
+            self.__language_config.language
+        )
+
+        if index != -1:
+            self.cmb_language.setCurrentIndex(index)
 
         self.drawing = HangmanDrawing(6, self)
         self.drawing.setGeometry(70, 60, 160, 160)
@@ -55,7 +66,12 @@ class MenuWindow(QWidget):
 
     def __change_language(self, index):
         language = self.cmb_language.itemData(index)
+
+        if not isinstance(language, Language):
+            return
+
         self.__language_config = LanguageConfig(language)
+        self.__settings_manager.set_language(language)
         self.__update_texts()
 
     def __update_texts(self):

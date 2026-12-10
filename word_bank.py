@@ -55,21 +55,3 @@ class WordBank:
         
         words = self.__words[difficulty.value]
         return choice(words)
-
-# if __name__ == "__main__":
-#     try:
-#         bank = WordBank("fa")
-#         for f in Difficulty:
-#             print(bank.get_word(f))
-#     except(FileNotFoundError, TypeError, KeyError, ValueError) as e:
-#         print(e)
-
-# try:
-#     bank = WordBank("fa")
-#     print(bank.get_word(Difficulty.HARD))
-# except ValueError as e:
-#     print(e)
-
-
-# bank = WordBank("fa")
-# print(bank.get_word(Difficulty.EASY))
